@@ -13,6 +13,7 @@
 │   ├── motion.py
 │   ├── pipeline.py
 │   └── scoring.py
+├── download_model.py
 ├── main.py
 ├── models
 │   └── yolov8n-face.pt   # place model here
@@ -39,9 +40,9 @@
    ```bash
    mkdir -p models
    ```
-5. Download YOLOv8n face model and place it at:
-   ```text
-   models/yolov8n-face.pt
+5. Download the YOLOv8n face model automatically:
+   ```bash
+   python download_model.py
    ```
 
 ## Run
