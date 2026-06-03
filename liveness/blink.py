@@ -2,6 +2,7 @@ import numpy as np
 
 
 def eye_aspect_ratio(eye: np.ndarray) -> float:
+    """Compute EAR from 6 eye landmarks ordered as [p1, p2, p3, p4, p5, p6]."""
     vertical_1 = np.linalg.norm(eye[1] - eye[5])
     vertical_2 = np.linalg.norm(eye[2] - eye[4])
     horizontal = np.linalg.norm(eye[0] - eye[3])

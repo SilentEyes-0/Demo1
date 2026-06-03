@@ -28,6 +28,9 @@ class LandmarkMotionAnalyzer:
 
 
 class OpticalFlowAnalyzer:
+    BREATH_BOX_HALF_WIDTH = 12
+    BREATH_BOX_HALF_HEIGHT = 8
+
     def __init__(
         self,
         pyr_scale: float,
@@ -50,6 +53,7 @@ class OpticalFlowAnalyzer:
             flags=0,
         )
         self._breathing_signal = deque(maxlen=breathing_window)
+        self._breathing_window = breathing_window
         self._breathing_std_threshold = breathing_std_threshold
 
     def update(self, gray_roi: np.ndarray, breathing_points: np.ndarray) -> Tuple[MotionStats, float, bool]:
@@ -79,6 +83,7 @@ class OpticalFlowAnalyzer:
 
     @staticmethod
     def _safe_box(cx: int, cy: int, half_w: int, half_h: int, width: int, height: int) -> Tuple[int, int, int, int]:
+        """Return a boundary-clamped box centered at (cx, cy)."""
         x1 = max(0, cx - half_w)
         y1 = max(0, cy - half_h)
         x2 = min(width, cx + half_w)
@@ -93,7 +98,14 @@ class OpticalFlowAnalyzer:
         samples = []
         for x, y in breathing_points:
             cx, cy = int(x), int(y)
-            x1, y1, x2, y2 = self._safe_box(cx, cy, 12, 8, w, h)
+            x1, y1, x2, y2 = self._safe_box(
+                cx,
+                cy,
+                self.BREATH_BOX_HALF_WIDTH,
+                self.BREATH_BOX_HALF_HEIGHT,
+                w,
+                h,
+            )
             if x2 <= x1 or y2 <= y1:
                 continue
             region_y = flow[y1:y2, x1:x2, 1]
@@ -105,7 +117,7 @@ class OpticalFlowAnalyzer:
         return float(np.mean(samples))
 
     def _is_breathing_present(self) -> bool:
-        if len(self._breathing_signal) < self._breathing_signal.maxlen:
+        if len(self._breathing_signal) < self._breathing_window:
             return False
         signal = np.asarray(self._breathing_signal, dtype=np.float32)
         centered = signal - np.mean(signal)

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Any, List, Optional
 
 import cv2
 import mediapipe as mp
@@ -35,14 +35,14 @@ class FaceLandmarkExtractor:
         )
 
     @staticmethod
-    def _to_points(face_landmarks, indices: List[int], width: int, height: int) -> np.ndarray:
+    def _to_points(face_landmarks: Any, indices: List[int], width: int, height: int) -> np.ndarray:
         points = []
         for idx in indices:
             lm = face_landmarks.landmark[idx]
             points.append((lm.x * width, lm.y * height))
         return np.asarray(points, dtype=np.float32)
 
-    def extract(self, face_roi_bgr) -> Optional[LandmarkSet]:
+    def extract(self, face_roi_bgr: np.ndarray) -> Optional[LandmarkSet]:
         rgb = cv2.cvtColor(face_roi_bgr, cv2.COLOR_BGR2RGB)
         result = self._mesh.process(rgb)
         if not result.multi_face_landmarks:

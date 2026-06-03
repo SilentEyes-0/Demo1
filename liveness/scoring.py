@@ -10,6 +10,12 @@ class LivenessDecision:
 
 
 class LivenessScorer:
+    BLINK_NORM = 3.0
+    LANDMARK_MOTION_NORM = 3.5
+    MEAN_MOTION_NORM = 1.2
+    MOTION_VARIANCE_NORM = 1.0
+    MOTION_ENERGY_NORM = 2.0
+
     def __init__(self, threshold: float) -> None:
         self.threshold = threshold
         self._weights = (0.25, 0.20, 0.18, 0.12, 0.10, 0.15)
@@ -31,11 +37,11 @@ class LivenessScorer:
         motion_stats: MotionStats,
         breathing_present: bool,
     ) -> LivenessDecision:
-        blink_component = self._clamp01(blink_count / 3.0)
-        landmark_component = self._clamp01(landmark_motion / 3.5)
-        mean_motion_component = self._clamp01(motion_stats.mean_motion / 1.2)
-        variance_component = self._clamp01(motion_stats.motion_variance / 1.0)
-        energy_component = self._clamp01(motion_stats.motion_energy / 2.0)
+        blink_component = self._clamp01(blink_count / self.BLINK_NORM)
+        landmark_component = self._clamp01(landmark_motion / self.LANDMARK_MOTION_NORM)
+        mean_motion_component = self._clamp01(motion_stats.mean_motion / self.MEAN_MOTION_NORM)
+        variance_component = self._clamp01(motion_stats.motion_variance / self.MOTION_VARIANCE_NORM)
+        energy_component = self._clamp01(motion_stats.motion_energy / self.MOTION_ENERGY_NORM)
         breathing_component = 1.0 if breathing_present else 0.0
 
         score = (

@@ -1,6 +1,7 @@
 from typing import Optional, Tuple
 
 import cv2
+import numpy as np
 from ultralytics import YOLO
 
 
@@ -12,6 +13,10 @@ class YoloFaceDetector:
         self.model = YOLO(model_path)
         self.conf = conf
         self.imgsz = imgsz
+
+    @staticmethod
+    def _clamp(value: int, low: int, high: int) -> int:
+        return max(low, min(value, high))
 
     def detect(self, frame) -> Optional[Box]:
         results = self.model.predict(
@@ -32,20 +37,20 @@ class YoloFaceDetector:
         best = boxes.xyxy[0].tolist()
         x1, y1, x2, y2 = (int(best[0]), int(best[1]), int(best[2]), int(best[3]))
         h, w = frame.shape[:2]
-        x1 = max(0, min(x1, w - 1))
-        y1 = max(0, min(y1, h - 1))
-        x2 = max(0, min(x2, w - 1))
-        y2 = max(0, min(y2, h - 1))
+        x1 = self._clamp(x1, 0, w - 1)
+        y1 = self._clamp(y1, 0, h - 1)
+        x2 = self._clamp(x2, 0, w - 1)
+        y2 = self._clamp(y2, 0, h - 1)
 
         if x2 <= x1 or y2 <= y1:
             return None
         return x1, y1, x2, y2
 
     @staticmethod
-    def extract_roi(frame, box: Box):
+    def extract_roi(frame: np.ndarray, box: Box) -> np.ndarray:
         x1, y1, x2, y2 = box
         return frame[y1:y2, x1:x2]
 
     @staticmethod
-    def standardize_roi(face_roi, width: int, height: int):
+    def standardize_roi(face_roi: np.ndarray, width: int, height: int) -> np.ndarray:
         return cv2.resize(face_roi, (width, height), interpolation=cv2.INTER_LINEAR)
