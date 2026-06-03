@@ -1,5 +1,3 @@
-from dataclasses import asdict
-
 import cv2
 
 from .blink import BlinkCounter

@@ -78,7 +78,7 @@ class OpticalFlowAnalyzer:
         return stats, breathing_value, breathing_present
 
     @staticmethod
-    def _safe_box(cx: int, cy: int, half_w: int, half_h: int, width: int, height: int):
+    def _safe_box(cx: int, cy: int, half_w: int, half_h: int, width: int, height: int) -> Tuple[int, int, int, int]:
         x1 = max(0, cx - half_w)
         y1 = max(0, cy - half_h)
         x2 = min(width, cx + half_w)

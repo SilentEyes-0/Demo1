@@ -3,7 +3,7 @@
 ## Project Structure
 
 ```text
-/tmp/workspace/SilentEyes-0/Demo1
+.
 ├── liveness
 │   ├── __init__.py
 │   ├── blink.py
@@ -24,7 +24,7 @@
 
 1. Open terminal in repository:
    ```bash
-   cd /tmp/workspace/SilentEyes-0/Demo1
+   cd /path/to/project
    ```
 2. Create environment:
    ```bash
@@ -41,7 +41,7 @@
    ```
 5. Download YOLOv8n face model and place it at:
    ```text
-   /tmp/workspace/SilentEyes-0/Demo1/models/yolov8n-face.pt
+   models/yolov8n-face.pt
    ```
 
 ## Run
