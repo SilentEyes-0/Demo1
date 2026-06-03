@@ -2,8 +2,8 @@ from dataclasses import dataclass
 from typing import Any, List, Optional
 
 import cv2
-import mediapipe as mp
 import numpy as np
+from mediapipe.python import solutions as mp_solutions
 
 
 LEFT_EYE_IDX = [33, 160, 158, 133, 153, 144]
@@ -25,7 +25,7 @@ class LandmarkSet:
 
 class FaceLandmarkExtractor:
     def __init__(self) -> None:
-        self._mp_face_mesh = mp.solutions.face_mesh
+        self._mp_face_mesh = mp_solutions.face_mesh
         self._mesh = self._mp_face_mesh.FaceMesh(
             static_image_mode=False,
             max_num_faces=1,
